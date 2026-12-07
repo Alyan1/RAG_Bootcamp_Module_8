@@ -1,6 +1,6 @@
 # 📡 Tower Site Assistant
 
-**Live app:** https://tower-site-assistant-alyan1.streamlit.app *(access code provided with the submission)*
+**Live app:** https://tower-site-assistant-alyan1.streamlit.app *(open access, no login needed)*
 
 This is an AI assistant for tower-site field engineers. It answers questions about equipment warnings by combining three kinds of source:
 
@@ -26,7 +26,7 @@ It was built for JazzWorld AI Associate Program, Module 8, Session 3. **All equi
 
 ```mermaid
 flowchart LR
-    U["Engineer: question + optional site ID + optional supplied image"] --> G["Streamlit app<br/>access code · rate limits"]
+    U["Engineer: question + optional site ID + optional supplied image"] --> G["Streamlit app<br/>rate limits · optional access code"]
     G --> A["LangChain agent (create_agent + Gemini)<br/>fallback models · 30 s per model call<br/>8 model calls · 10 tool calls · 180 s per question"]
     A --> T1["search_knowledge"] --> R["query transformation → model filter →<br/>BM25 + FAISS (RRF) → FlashRank rerank"] --> KB[("27 sections EM / TG / SOP")]
     A --> T2["analyze_image"] --> O["RapidOCR → normalise → validate"] --> IMG[("9 catalogued PNGs, allowlisted")]
@@ -39,7 +39,7 @@ flowchart LR
 ## Project structure
 
 ```
-app.py                     Streamlit user interface (access code, rate limits, examples, answer, images, tool trace)
+app.py                     Streamlit user interface (rate limits, optional access code, examples, answer, images, tool trace)
 tower_assistant/
   config.py                settings from Streamlit secrets or environment variables; ID patterns; tokenizer
   knowledge.py             section chunking and advanced retrieval
@@ -71,9 +71,9 @@ The first start takes about a minute: it embeds the 27 sections and downloads th
 2. Go to <https://share.streamlit.io>, choose **Create app**, select the repository, branch `main` and main file **`app.py`**.
 3. Open **Advanced settings**:
    - set **Python 3.13**
-   - paste the keys from `.streamlit/secrets.toml.example` into **Secrets**, with your real `GOOGLE_API_KEY` and an `ACCESS_CODE` of your choice
+   - paste the keys from `.streamlit/secrets.toml.example` into **Secrets**, with your real `GOOGLE_API_KEY` (and, optionally, an `ACCESS_CODE`)
 4. Click **Deploy**. Streamlit installs `requirements.txt` and `packages.txt` automatically.
-5. Open the app, enter the access code, and run the four examples.
+5. Open the app (entering the access code, if you set one) and run the four examples.
 
 ## Configuration (secrets or environment variables)
 
@@ -92,7 +92,7 @@ The first start takes about a minute: it embeds the 27 sections and downloads th
 - **Why answers stay on the right model.** The same warning code means different things on different models: A-17 is a temperature warning on the NS-200 and a humidity warning on the NS-220. Retrieval therefore adds the exact model and code to the query, filters out sections written for another model, combines BM25 with semantic search, and reranks the results.
 - **How photos are read.** OCR results are normalised (`NS-20O` → `NS-200`, `A -17` → `A-17`, `KHl-012` → `KHI-012`) and validated against the known models, codes and sites. A blank reading is reported as *unavailable*, never guessed.
 - **Security.** Only the 9 supplied images can be opened, and the tools validate every ID before use.
-- **Quota protection.** The app uses an access code, per-session and per-hour limits, and a hard deadline on each model call.
+- **Quota protection.** The app uses per-session and per-hour limits, an optional access code, and a hard deadline on each model call.
 
 ## Evaluation
 
