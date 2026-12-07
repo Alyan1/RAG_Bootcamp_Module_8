@@ -1,6 +1,6 @@
 # 📡 Tower Site Assistant
 
-**Live app:** https://REPLACE-WITH-YOUR-APP.streamlit.app *(access code provided with the submission)*
+**Live app:** https://tower-site-assistant-alyan1.streamlit.app *(access code provided with the submission)*
 
 This is an AI assistant for tower-site field engineers. It answers questions about equipment warnings by combining three kinds of source:
 

@@ -131,8 +131,7 @@ with st.sidebar:
              "guide and safety SOP, panel photos and reference diagrams, and the site register and incident history.")
     st.info("**Read-only training demo.** All sites, codes, readings and records are fictional. No live telemetry, "
             "no control of equipment, no tickets.", icon="ℹ️")
-    per_session, per_hour = limits()
-    st.caption(f"Questions left in this session: {max(per_session - st.session_state.asked, 0)} of {per_session}")
+    quota_slot = st.empty()            # filled at the end of the run, after a question has been counted
     st.subheader("Try an example")
     for name in EXAMPLES:
         st.button(name, on_click=use_example, args=(name,), width="stretch")
@@ -187,3 +186,6 @@ if st.session_state.history:
                 st.markdown(f"**Q:** {r['question']}  \n*site: {r['site_id'] or '-'} · image: {r['image_path'] or '-'}*")
                 st.markdown(r["answer"].replace("\n", "  \n"))
                 st.divider()
+
+per_session, _ = limits()
+quota_slot.caption(f"Questions left in this session: {max(per_session - st.session_state.asked, 0)} of {per_session}")
